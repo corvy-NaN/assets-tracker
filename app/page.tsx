@@ -13,7 +13,7 @@ export default function Home() {
   const [search, setSearch] = useState('')
   const [selectedCrypto, setSelectedCrypto] = useState<string | null>(null)
 
-  const { data: cryptos, isLoading } = useQuery({
+  const { data: cryptos, isLoading, error } = useQuery({
   queryKey: ['cryptos'],
   queryFn: getTopCryptos,
   refetchInterval: 60000,
@@ -21,6 +21,28 @@ export default function Home() {
   retry: 3,
   retryDelay: 10000,
 })
+
+  if (error) {
+  return (
+    <main className="min-h-screen p-8 bg-slate-900">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-4xl font-bold text-white mb-2">Crypto Tracker</h1>
+        <div className="bg-red-900/20 border border-red-500 rounded-lg p-6 mt-8">
+          <p className="text-red-400 font-semibold mb-2">Failed to load cryptocurrency data</p>
+          <p className="text-gray-400 text-sm">
+            This might be due to rate limiting. Please wait a moment and refresh the page.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-md transition-colors"
+          >
+            Refresh Page
+          </button>
+        </div>
+      </div>
+    </main>
+    )
+  }
 
   const filtered = useMemo(() => {
     if (!cryptos) return []
@@ -52,7 +74,6 @@ export default function Home() {
   return (
     <main className="min-h-screen p-8 bg-slate-900">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <h1 className="text-4xl font-bold text-white mb-2">Crypto Tracker</h1>
         <p className="text-gray-400 mb-6">Track cryptocurrency prices in real-time</p>
 
@@ -79,7 +100,6 @@ export default function Home() {
   onClick={() => setSelectedCrypto(selectedCrypto === crypto.id ? null : crypto.id)}
 >
   <div className="flex items-center justify-between p-4">
-    {/* Lado izquierdo (igual que antes) */}
     <div className="flex items-center gap-4">
       <img src={crypto.image} alt={crypto.name} className="w-10 h-10" />
       <div>
@@ -95,7 +115,6 @@ export default function Home() {
       </div>
     </div>
 
-    {/* Lado derecho (igual que antes) */}
     <div className="text-right">
       <p className="text-white font-bold text-lg">
         ${crypto.current_price.toLocaleString()}
@@ -106,7 +125,6 @@ export default function Home() {
     </div>
   </div>
 
-  {/* Gráfico: solo se muestra si esta cripto está seleccionada */}
   {selectedCrypto === crypto.id && (
     <div className="px-4 pb-4">
       <PriceChart cryptoId={crypto.id} cryptoName={crypto.name} />
@@ -117,7 +135,6 @@ export default function Home() {
           )}
         </div>
 
-        {/* Footer info */}
         <p className="text-gray-600 text-xs text-center mt-6">
           Prices update every 30 seconds • Data from CoinGecko
         </p>

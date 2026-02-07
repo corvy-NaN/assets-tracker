@@ -55,26 +55,28 @@ export default function PriceChart({ cryptoId, cryptoName }: PriceChartProps) {
   const { data: history, isLoading } = useQuery<HistoricalData[]>({
   queryKey: ['crypto-history', cryptoId, selectedDays],
   queryFn: () => getCryptoHistory(cryptoId, selectedDays),
-  staleTime: 600000,    // Datos actualizados mas lentamente (limitacion de Coingecko)
+  staleTime: 600000,    // Datos actualizados limitacion de Coingecko
   retry: 3,
   retryDelay: 10000,
 })
 
-  // Calculamos si el precio subió o bajó en ese timeframe
+  // Calculamos si el precio subió o bajó
   const priceChange = history && history.length >= 2
     ? history[history.length - 1].price - history[0].price
     : 0
   const isPositive = priceChange >= 0
-  const lineColor = isPositive ? '#4ade80' : '#f87171' // verde o rojo
+  const lineColor = isPositive ? '#4ade80' : '#f87171' 
 
   return (
     <div className="mt-4">
-      {/* Selector de timeframe */}
       <div className="flex gap-2 mb-4">
         {TIMEFRAMES.map(tf => (
           <button
             key={tf.days}
-            onClick={() => setSelectedDays(tf.days)}
+              onClick={(e) => {
+                e.stopPropagation()
+                setSelectedDays(tf.days)
+              }}
             className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
               selectedDays === tf.days
                 ? 'bg-slate-600 text-white'
@@ -86,7 +88,6 @@ export default function PriceChart({ cryptoId, cryptoName }: PriceChartProps) {
         ))}
       </div>
 
-      {/* Loading state */}
       {isLoading ? (
         <Skeleton className="h-64 w-full bg-slate-700 rounded-lg" />
       ) : (
